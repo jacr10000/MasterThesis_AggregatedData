@@ -15,12 +15,18 @@
              14, 9, 7, 8, 5))
 
 table <- data.frame(v1 = education, v2 = pigs, v3 = source, v4 = values)
-
+table
 MLEs <- xtabs(v4 ~ v1 + v3 + v2,data=table)
-
+MLEs
 old_table <- ftable(MLEs, col.vars = "v3")
-
+old_table
 old_dataframe <- data.frame(old_table)
+old_dataframe$v2 <- as.numeric(old_dataframe$v2)
+(old_dataframe)
+
+old.glm <- glm(Freq~v1+v2+v3, 
+               family=poisson(link="log"), 
+               data=old_dataframe)
 
 sort_with_index <- function(x, decreasing = FALSE) {
   o <- order(x, decreasing = decreasing)  # indices that sort x [web:104]
@@ -160,9 +166,21 @@ new.glm <- glm(Freq~v1*v2*v3,
                 family=poisson(link="log"), 
                 data=new_dataframe)
 
-old.glm <- glm(v4~v1*v2*v3, 
+old.glm <- glm(Freq~v1+v2+v3, 
                 family=poisson(link="log"), 
                 data=old_dataframe)
+summary(new.glm)
+new.glm.step <- step(new.glm, direction="backward")
+summary(new.glm.step)
+
+
+old_table
+old_dataframe$Freq
+old.glm$fitted.values
+old.glm$fitted.values - old_dataframe$Freq
+
+plot(old.glm$fitted.values, old_dataframe$Freq) 
+abline(0,1,col="red")
 
 fitted.dataframe <- new_dataframe
 fitted.dataframe$Freq <- new.glm$fitted.values
@@ -186,7 +204,6 @@ for (i in 1:dim(fitted.ftable)[1]) {
   fitted.ftable.copy[i,] <- unlist(as.list(return.to.map))
 }
 
-fitted.ftable.copy
 fitted.unclassed <- unclass(fitted.ftable.copy)          # drop 'ftable' class, keep matrix-like structure
 fitted.vector <- as.vector(fitted.unclassed)        # or: v <- c(m)
 fitted.vector
@@ -202,8 +219,6 @@ sum(abs(fitted.vector - old_dataframe_arranged$Freq))/40
 # Mean Absolute Error for old method = 6.70
 sum(abs(old.glm$fitted.values - old_dataframe$Freq))/40
 
-plot(old.glm$fitted.values, old_dataframe$Freq) 
-abline(0,1,col="red")
 
 plot(new.glm$fitted.values, new_dataframe$Freq) 
 abline(0,1,col="red")

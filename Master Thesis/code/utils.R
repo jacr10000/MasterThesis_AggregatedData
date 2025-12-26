@@ -70,7 +70,7 @@ matrix.product.accepts.order <- function(x, matrix, x_order) {
   sorted.row <- x[x_order]
   
   # multiply: result has same length as x
-  mat.mul <- matrix %*% sorted.row   # column vector (matrix)
+  mat.mul <- matrix %*% sorted.row  # column vector (matrix)
   
   # drop to plain numeric vector
   mat.mul <- as.vector(mat.mul)
