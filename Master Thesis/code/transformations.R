@@ -1,4 +1,5 @@
 source("utils.R")
+library(nnls)
 
 raw.to.expanded <- function(ftable) {
   # Input: ftable
@@ -36,5 +37,23 @@ expanded.to.raw <- function(ftable, order.matrix) {
                                             ith.row.order)
     ftable[i,] <- unlist(as.list(product))
   }
+  return(ftable)
+}
+
+least.square.transformation <- function(ftable, order.matrix) {
+  ftable.dims <- dim(ftable)
+  lt.matrix <- build.lt.matrix(ftable)
+  
+  for (i in 1:ftable.dims[1]) {
+    ftable.row <- ftable[i,]
+    ith.row.order <- order.matrix[i,]
+    ftable.row.ordered <- sort(ftable.row)
+    least.squares <- nnls::nnls(lt.matrix, ftable.row.ordered)
+    least.squares.row <- stats::coef(least.squares)
+    
+    least.squares.ordered <- unsort.using.index(least.squares.row, ith.row.order)
+    ftable[i,] <- least.squares.ordered
+    }
+  
   return(ftable)
 }

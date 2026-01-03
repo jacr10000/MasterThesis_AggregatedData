@@ -18,13 +18,13 @@ expanded.table
 expanded.df <- data.frame(expanded.table$ftable)
 expanded.df$v2 <- as.numeric(expanded.df$v2)
 expanded.df
-
-glm.before <- glm(Freq~v1+v2, 
+farms.df
+glm.before <- glm(Freq~v1*v2*v3, 
                   family=poisson, 
                   data=farms.df)
 summary(glm.before)
 
-glm.medium <- glm(Freq~v1+v2+v3, 
+glm.medium <- glm(Freq~v1*v2*v3, 
                   family=poisson, 
                   data=expanded.df)
 summary(glm.medium)
@@ -47,6 +47,14 @@ transformed.expectations.ftable <- ftable(transformed.expectations.xtabs,
                                           col.vars="v3")
 transformed.expectations.ftable
 
-expanded.to.raw(transformed.expectations.ftable, expanded.table$order)
+expectations <- expanded.to.raw(transformed.expectations.ftable, expanded.table$order)
+expectations
+
+plot(expanded.df$Freq, glm.medium$fitted.values)
+abline(0,1,col="red")
 
 
+# Non-Negative Least Squares
+
+least.squares.expectations <- least.square.transformation(transformed.expectations.ftable, expanded.table$order)
+least.squares.expectations
