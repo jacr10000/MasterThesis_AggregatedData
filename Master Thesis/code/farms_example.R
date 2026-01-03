@@ -19,12 +19,12 @@ expanded.df <- data.frame(expanded.table$ftable)
 expanded.df$v2 <- as.numeric(expanded.df$v2)
 expanded.df
 farms.df
-glm.before <- glm(Freq~v1*v2*v3, 
+glm.before <- glm(Freq~v1+v2+v3, 
                   family=poisson, 
                   data=farms.df)
 summary(glm.before)
 
-glm.medium <- glm(Freq~v1*v2*v3, 
+glm.medium <- glm(Freq~v1+v2+v3, 
                   family=poisson, 
                   data=expanded.df)
 summary(glm.medium)
@@ -55,6 +55,11 @@ abline(0,1,col="red")
 
 
 # Non-Negative Least Squares
-
 least.squares.expectations <- least.square.transformation(transformed.expectations.ftable, expanded.table$order)
 least.squares.expectations
+
+# Calculate coefficients' estimates
+beta <- estimate.coefficients(least.squares.expectations, Freq~v1+v2+v3, numeric_vars=c("v2"))
+beta
+
+

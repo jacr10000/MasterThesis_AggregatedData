@@ -41,6 +41,10 @@ expanded.to.raw <- function(ftable, order.matrix) {
 }
 
 least.square.transformation <- function(ftable, order.matrix) {
+  # Input: ftable with transformed counts, original order matrix
+  # Output: ftable with expectations in original space
+  
+  # Performs least-squares to transform the expectations back to the original space
   ftable.dims <- dim(ftable)
   lt.matrix <- build.lt.matrix(ftable)
   
@@ -56,4 +60,36 @@ least.square.transformation <- function(ftable, order.matrix) {
     }
   
   return(ftable)
+}
+
+estimate.coefficients <- function(mu_ftable, form, numeric_vars=NULL) {
+  # Input: ftable with expectations, formula, OPTIONAL: numeric variables
+  # Output: estimates for the log-linear coefficients
+  
+  # Calculates the estimates for the log-linear model's coefficients
+  df <- as.data.frame(mu_ftable, responseName = "Freq")
+  stopifnot(all(df$Freq > 0))  # log-linear model requires positive means
+  
+  if (!is.null(numeric_vars)) {
+    for (nm in numeric_vars) {
+      stopifnot(nm %in% names(df))
+      # if factor/character, coerce via character to avoid factor level codes [web:128]
+      if (is.factor(df[[nm]]) || is.character(df[[nm]])) {
+        df[[nm]] <- as.numeric(as.character(df[[nm]]))
+      } else {
+        df[[nm]] <- as.numeric(df[[nm]])
+      }
+    }
+  }
+  
+  X <- stats::model.matrix(form, data = df)
+  b <- log(df$Freq)
+  
+  # Least-squares solution (one coefficient set under chosen constraints)
+  # Stop if X is not identifiable
+  beta <- as.vector(qr.solve(X, b))
+  stopifnot(qr(X)$rank==length(beta))
+  
+  names(beta) <- colnames(X)
+  return(beta)
 }
