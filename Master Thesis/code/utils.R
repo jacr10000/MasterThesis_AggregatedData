@@ -18,7 +18,9 @@ unsort.using.index <- function(x, order_idx) {
   return(x[inv])
 }
 
-build.lt.matrix <- function(matrix) {
+build.lt.matrix <- function(matrix) # OLD; NEW VERSION BELOW. DO NOT USE
+  { 
+  
   # Input: ftable
   # Output: matrix
   
@@ -79,4 +81,34 @@ matrix.product.accepts.order <- function(x, matrix, x_order) {
   result <- mat.mul[order(x_order)]
   
   return(result)
+}
+
+build.lt.matrix.dependencies <- function(matrix, C) {
+  # Input: N = dimension of square matrix, C = maximum number of dependencies
+  # Output: lower triangular matrix
+  
+  # Returns the lower triangular matrix 
+  # using the input matrix's column dimension
+  
+  N <- dim(matrix)[2]
+  df <- as.data.frame(matrix(0, nrow = N, ncol = N))
+  C.minus <- C-1
+  
+  for (i in 1:N){
+    for (j in 0:C) {
+      df[i,i] <- df[i,i] + choose(N-i, j)}
+    
+    m.pred = i-1
+    if (C.minus>=0){
+      if (i > 1){
+        for (k in 1:m.pred){
+          for (j in 0:C.minus){
+            df[i,k] <- df[i,k] + choose(N-k-1, j)
+          }
+        }
+      }
+    }
+    
+  }
+  return(as.matrix(df))
 }
