@@ -83,6 +83,7 @@ matrix.product.accepts.order <- function(x, matrix, x_order) {
   return(result)
 }
 
+# Deprecated 
 build.lt.matrix.dependencies <- function(matrix, C) {
   # Input: N = dimension of square matrix, C = maximum number of dependencies
   # Output: lower triangular matrix
@@ -113,6 +114,7 @@ build.lt.matrix.dependencies <- function(matrix, C) {
   return(as.matrix(df))
 }
 
+# Deprecated
 build.lt.matrix.dependencies.optimized <- function(mat, C) {
   stopifnot(is.matrix(mat), C >= 0)
   

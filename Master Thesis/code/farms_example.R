@@ -22,7 +22,7 @@ z = list(42, 27, 22, 27, 53, 42, 20, 29)
 # Transformed table
 (expanded.table <- original.to.expanded(farms.ftable, z)$ftable)
 
-
+# Additional Organization
 expanded.df <- data.frame(expanded.table)
 expanded.df$v2 <- as.numeric(expanded.df$v2)
 names(expanded.df)[names(expanded.df) == "v1"]   <- "Education"
@@ -72,8 +72,14 @@ linS.catE.interaction.model <- glm(
 
 summary(linS.model)
 
-
 # Ending testing
+
+
+
+
+
+
+
 # Beginning bar chart
 
 library(ggplot2)
@@ -111,6 +117,9 @@ ggplot(data, aes(fill = Models, y = Deviances.ratios, x = Effects)) +
   theme(legend.position = "bottom")
 
 # Ending bar chart
+
+
+
 
 
 
@@ -161,6 +170,3 @@ ggsave("slope_estimates.pdf", p, width = 7, height = 4.5)
 
 # End line chart
 
-
-
-choose(0,2)
