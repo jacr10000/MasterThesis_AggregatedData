@@ -1,17 +1,18 @@
 source("utils.R")
 library(nnls)
 
-original.to.expanded <- function(ftable, C) {
+original.to.expanded <- function(ftable, z) {
   # Input: ftable
-  # Output: list
+  # Output: list [ftable, order matrix]
   
   # Returns the transformed ftable
   # and the original ordering of elements
   ftable.dims <- dim(ftable)
   order.matrix <- matrix(0, nrow=ftable.dims[1], ncol=ftable.dims[2])
-  lt.matrix <- build.lt.matrix.dependencies(ftable, C)
 
   for (i in 1:ftable.dims[1]) {
+    
+    lt.matrix <- build.lt.matrix.dependencies.row.optimized(ftable[i,], z[[i]])
     
     product.and.order <- matrix.product.with.ordering(ftable[i,],
                                                       lt.matrix)

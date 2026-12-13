@@ -112,3 +112,65 @@ build.lt.matrix.dependencies <- function(matrix, C) {
   }
   return(as.matrix(df))
 }
+
+build.lt.matrix.dependencies.optimized <- function(mat, C) {
+  stopifnot(is.matrix(mat), C >= 0)
+  
+  N <- ncol(mat)
+  out <- matrix(0, nrow = N, ncol = N)
+  
+  # Diagonal: still depends on i, so compute separately
+  if (C >= 0) {
+    for (i in seq_len(N)) {
+      out[i, i] <- sum(choose(N - i, 0:C))
+    }
+  }
+  
+  # Off-diagonal: one value per column k, repeated below the diagonal
+  if (C >= 1 && N > 1) {
+    column_values <- vapply(
+      seq_len(N - 1),
+      function(k) sum(choose(N - k - 1, 0:(C - 1))),
+      numeric(1)
+    )
+    
+    for (k in seq_len(N - 1)) {
+      out[(k + 1):N, k] <- column_values[k]
+    }
+  }
+  
+  out
+}
+
+#Currently used
+build.lt.matrix.dependencies.row.optimized <- function(stratum, subjects) {
+  
+  n <- length(stratum)
+  
+  total.responses <- sum(stratum)
+  c <- total.responses %/% subjects
+  
+  out <- matrix(0, nrow = n, ncol = n)
+  
+  # Diagonal: still depends on i, so compute separately
+  if (c >= 0) {
+    for (i in seq_len(n)) {
+      out[i, i] <- sum(choose(n - i, 0:c))
+    }
+  }
+  
+  # Off-diagonal: one value per column k, repeated below the diagonal
+  if (c >= 1 && n > 1) {
+    column_values <- vapply(
+      seq_len(n - 1),
+      function(k) sum(choose(n - k - 1, 0:(c - 1))),
+      numeric(1)
+    )
+    
+    for (k in seq_len(n - 1)) {
+      out[(k + 1):n, k] <- column_values[k]
+    }
+  }
+  
+  out
+}
