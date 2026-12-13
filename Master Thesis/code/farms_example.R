@@ -1,3 +1,4 @@
+# Set the working directory
 source("transformations.R")
 source("Utils.R")
 
@@ -12,8 +13,7 @@ farms.ftable <- ftable(farms.xtabs, col.vars="v3")
 
 farms.ftable
 
-# Lower-triangular matrix
-#for (dep in 1:dim(farms.ftable[2])){
+# Lower-triangular matrix (example only)
 (transform.matrix <- build.lt.matrix.dependencies.row.optimized(farms.ftable[3,], 22))
 
 # Number of respondents
